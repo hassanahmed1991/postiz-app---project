@@ -48,6 +48,9 @@ import {
   OAuthAuthorizedController,
 } from '@gitroom/backend/api/routes/oauth.controller';
 import { AnnouncementsController } from '@gitroom/backend/api/routes/announcements.controller';
+import { WorkspaceAccessController, WorkspaceAdminController } from '@gitroom/backend/api/routes/workspaces.controller';
+import { PlatformAdminGuard } from '@gitroom/backend/services/workspaces/platform-admin.guard';
+import { WorkspaceManagementService } from '@gitroom/backend/services/workspaces/workspace-management.service';
 import { AdminController } from '@gitroom/backend/api/routes/admin.controller';
 import { AuthProviderManager } from '@gitroom/backend/services/auth/providers/providers.manager';
 import { GithubProvider } from '@gitroom/backend/services/auth/providers/github.provider';
@@ -95,6 +98,8 @@ const authenticatedController = [
         PaymentController,
         StripeController,
         AuthController,
+        WorkspaceAdminController,
+        WorkspaceAccessController,
         PublicController,
         MonitorController,
         EnterpriseController,
@@ -113,6 +118,8 @@ const authenticatedController = [
     OpenaiService,
     ExtractContentService,
     AuthMiddleware,
+    PlatformAdminGuard,
+    WorkspaceManagementService,
     UploadWidgetAuthMiddleware,
     PoliciesGuard,
     PermissionsService,

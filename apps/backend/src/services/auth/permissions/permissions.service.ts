@@ -39,10 +39,10 @@ export class PermissionsService {
   // how many more channels the plan takes, counted like the CHANNEL check
   // below; undefined when there is no limit
   async channelsLeft(orgId: string) {
-    if (!process.env.STRIPE_PUBLISHABLE_KEY) {
+    const { subscription, options } = await this.getPackageOptions(orgId);
+    if (!process.env.STRIPE_PUBLISHABLE_KEY && subscription?.provider !== 'manual') {
       return undefined;
     }
-    const { subscription, options } = await this.getPackageOptions(orgId);
     const used = (
       await this._integrationService.getIntegrationsList(orgId)
     ).filter((f) => !f.refreshNeeded).length;
@@ -62,10 +62,10 @@ export class PermissionsService {
       Ability<[AuthorizationActions, Sections]>
     >(Ability as AbilityClass<AppAbility>);
 
-    if (
-      requestedPermission.length === 0 ||
-      !process.env.STRIPE_PUBLISHABLE_KEY
-    ) {
+    const plan = requestedPermission.length
+      ? await this.getPackageOptions(orgId)
+      : undefined;
+    if (!plan || (!process.env.STRIPE_PUBLISHABLE_KEY && plan.subscription?.provider !== 'manual')) {
       for (const [action, section] of requestedPermission) {
         can(action, section);
       }
@@ -77,7 +77,7 @@ export class PermissionsService {
       });
     }
 
-    const { subscription, options } = await this.getPackageOptions(orgId);
+    const { subscription, options } = plan;
     for (const [action, section] of requestedPermission) {
       // check for the amount of channels
       if (section === Sections.CHANNEL) {

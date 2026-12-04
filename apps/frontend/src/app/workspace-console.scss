@@ -1,0 +1,250 @@
+.ocoda-console {
+  min-height: 100vh;
+  background: #f7f2fc;
+  color: var(--ocoda-purple);
+}
+
+.ocoda-console-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 5vw, 4rem);
+  color: #fff;
+  background: var(--ocoda-purple);
+}
+
+.ocoda-console-header nav,
+.ocoda-console-toolbar,
+.ocoda-console-toolbar form,
+.ocoda-console-pagination,
+.ocoda-console-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ocoda-console-header a:focus-visible,
+.ocoda-console button:focus-visible,
+.ocoda-console input:focus-visible,
+.ocoda-console select:focus-visible {
+  outline: 2px solid var(--ocoda-violet) !important;
+  outline-offset: 2px;
+}
+
+.ocoda-console-content {
+  max-width: 75rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.ocoda-console-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.ocoda-console h1,
+.ocoda-console h2,
+.ocoda-console h3 {
+  font-weight: 700;
+}
+
+.ocoda-console h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+  margin-block: 0 0.35rem;
+}
+
+.ocoda-console h2 {
+  font-size: 1.25rem;
+}
+.ocoda-console h3 {
+  margin-block-start: 1rem;
+}
+
+.ocoda-console p,
+.ocoda-console small {
+  color: #615574;
+  overflow-wrap: anywhere;
+}
+
+.ocoda-console-content a,
+.ocoda-workspace-entry a {
+  color: #5828a4;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ocoda-console-toolbar {
+  justify-content: space-between;
+  margin-block-end: 1.25rem;
+}
+
+.ocoda-console input,
+.ocoda-console select,
+.ocoda-console button {
+  min-height: 2.65rem;
+  border: 1px solid #ded0ed;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--ocoda-purple);
+  padding: 0.5rem 0.8rem;
+}
+
+.ocoda-console button {
+  width: fit-content;
+  font-weight: 600;
+  transition: background-color 150ms;
+}
+
+.ocoda-console button:hover {
+  background: #f1e6fc;
+}
+.ocoda-console button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ocoda-console button.ocoda-console-primary {
+  color: #fff;
+  background: var(--ocoda-action-gradient);
+  border-color: transparent;
+}
+
+.ocoda-console button.ocoda-console-danger {
+  color: #98234e;
+  border-color: #efc4d7;
+}
+
+.ocoda-console input,
+.ocoda-console select {
+  width: 100%;
+  min-width: 0;
+}
+.ocoda-console-toolbar input {
+  width: min(65vw, 21rem);
+}
+.ocoda-console label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.ocoda-console-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ocoda-console-card {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 1px solid #e6dcef;
+  border-radius: 1rem;
+  background: white;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.ocoda-console-list,
+.ocoda-console-events {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ocoda-console-list button {
+  width: 100%;
+  text-align: start;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ocoda-console-list span,
+.ocoda-console-list strong {
+  overflow-wrap: anywhere;
+}
+.ocoda-console-list small,
+.ocoda-console-events time {
+  display: block;
+}
+.ocoda-console-list button[aria-pressed='true'] {
+  background: #f1e6fc;
+  border-color: #a583d9;
+}
+.ocoda-console-active,
+.ocoda-console-suspended {
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.35rem;
+  font-size: 0.79rem;
+}
+.ocoda-console-active {
+  color: #086044;
+  background: #dff5ec;
+}
+.ocoda-console-suspended {
+  color: #98234e;
+  background: #fbe5ed;
+}
+.ocoda-console-form {
+  display: grid;
+  gap: 0.75rem;
+}
+.ocoda-console-inline {
+  align-items: end;
+}
+
+.ocoda-console-plan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.ocoda-console-invite,
+.ocoda-console-status,
+.ocoda-console-error {
+  border-radius: 0.65rem;
+  padding: 0.75rem;
+  margin-block-end: 0.75rem;
+  background: #efe4fb;
+}
+
+.ocoda-console-invite {
+  display: grid;
+  gap: 0.5rem;
+}
+.ocoda-console-error {
+  color: #89304d !important;
+  background: #fbe5ed;
+}
+.ocoda-console-events li {
+  padding-block: 0.55rem;
+  border-bottom: 1px solid #eee6f6;
+}
+
+.ocoda-workspace-entry {
+  display: grid;
+  place-content: center;
+  padding: 1rem;
+}
+
+.ocoda-workspace-entry .ocoda-console-card {
+  width: min(100%, 30rem);
+}
+
+@media (max-width: 48rem) {
+  .ocoda-console-grid {
+    grid-template-columns: 1fr;
+  }
+  .ocoda-console-plan {
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+}

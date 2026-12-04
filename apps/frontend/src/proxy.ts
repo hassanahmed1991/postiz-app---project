@@ -44,6 +44,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (
+    nextUrl.pathname === '/workspace-invite' ||
+    nextUrl.pathname.startsWith('/w/') ||
     nextUrl.pathname.startsWith('/uploads/') ||
     nextUrl.pathname.startsWith('/p/') ||
     nextUrl.pathname.startsWith('/provider/') ||

@@ -10,7 +10,7 @@ const sameOriginUrl = (url: string | null) => {
     return null;
   }
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(url, window.location.origin);
     return parsed.origin === window.location.origin &&
       parsed.protocol === window.location.protocol
       ? parsed.toString()

@@ -23,6 +23,7 @@ import {
   organizationId,
   postId as postIdSearchParam,
 } from '@gitroom/nestjs-libraries/temporal/temporal.search.attribute';
+import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import {
   setHeartbeatDetails,
@@ -105,8 +106,21 @@ export class PostActivity {
     private _refreshIntegrationService: RefreshIntegrationService,
     private _webhookService: WebhooksService,
     private _temporalService: TemporalService,
-    private _subscriptionService: SubscriptionService
+    private _subscriptionService: SubscriptionService,
+    private _organizationService: OrganizationService
   ) {}
+
+  private async assertPublishingAllowed(integration: Integration) {
+    const org = await this._organizationService.getOrgById(integration.organizationId);
+    if (!org || org.deletedAt || org.suspendedAt) {
+      throw new BadBody(
+        integration.providerIdentifier,
+        '{}',
+        Buffer.from('{}'),
+        'Publishing is disabled for this workspace.'
+      );
+    }
+  }
 
   @ActivityMethod()
   async getIntegrationById(orgId: string, id: string) {
@@ -219,6 +233,7 @@ export class PostActivity {
     integration: Integration,
     posts: Post[]
   ) {
+    await this.assertPublishingAllowed(integration);
     integration = await this._integrationService.decryptTokens(integration);
 
     // kept only for in-flight postWorkflowV108 runs, which set a
@@ -385,6 +400,7 @@ export class PostActivity {
     posts: Post[],
     allowPending: boolean
   ) {
+    await this.assertPublishingAllowed(integration);
     // The channel still holds the account id of the login step: no page was
     // selected, so the platform would reject the post. Thrown as BadBody so
     // every workflow version - frozen once on main - fails the post with this
@@ -528,6 +544,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async finalizePost(integration: Integration, pendingData: any) {
+    await this.assertPublishingAllowed(integration);
     integration = await this._integrationService.decryptTokens(integration);
     const getIntegration = this._integrationManager.getSocialIntegration(
       integration.providerIdentifier

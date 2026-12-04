@@ -94,10 +94,9 @@ export class UsersController {
     return {
       ...user,
       orgId: organization.id,
-      totalChannels: !process.env.STRIPE_PUBLISHABLE_KEY
-        ? 10000
-        : // @ts-ignore
-          organization?.subscription?.totalChannels || pricing.FREE.channel,
+      // @ts-ignore
+      totalChannels: organization.subscription?.totalChannels ??
+        (!process.env.STRIPE_PUBLISHABLE_KEY ? 10000 : pricing.FREE.channel),
       tier:
         // @ts-ignore
         organization?.subscription?.subscriptionTier ||
@@ -290,20 +289,27 @@ export class UsersController {
   @Get('/organizations')
   async getOrgs(@GetUserFromRequest() user: User) {
     return (await this._orgService.getOrgsByUserId(user.id))
-      .filter((f) => !f.users[0].disabled)
+      .filter((f) => !f.users[0].disabled && !f.suspendedAt)
       .map((p) => ({
         id: p.id,
         name: p.name,
+        workspaceSlug: p.workspaceSlug,
         users: p.users,
         subscription: p.subscription,
       }));
   }
 
   @Post('/change-org')
-  changeOrg(
+  async changeOrg(
+    @GetUserFromRequest() user: User,
     @Body('id') id: string,
     @Res({ passthrough: true }) response: Response
   ) {
+    const canOpen = (await this._orgService.getOrgsByUserId(user.id))
+      .some((org) => org.id === id && !org.suspendedAt && !org.users[0].disabled);
+    if (!canOpen) {
+      return response.status(403).send();
+    }
     response.cookie('showorg', id, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED

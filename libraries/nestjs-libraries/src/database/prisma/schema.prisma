@@ -11,6 +11,8 @@ datasource db {
 model Organization {
   id                  String               @id @default(uuid())
   name                String
+  workspaceSlug       String?              @unique
+  suspendedAt         DateTime?
   description         String?
   apiKey              String?
   paymentId           String?
@@ -47,11 +49,38 @@ model Organization {
   webhooks            Webhooks[]
   oauthApp            OAuthApp[]
   oauthAuthorizations OAuthAuthorization[]
+  ownerInvitations    WorkspaceOwnerInvitation[]
+  managementEvents    WorkspaceManagementEvent[]
 
   @@index([apiKey])
   @@index([streakSince])
   @@index([paymentId])
   @@index([deletedAt])
+}
+
+model WorkspaceOwnerInvitation {
+  id             String       @id @default(uuid())
+  organizationId String
+  email          String
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, email])
+}
+
+model WorkspaceManagementEvent {
+  id             String       @id @default(uuid())
+  organizationId String
+  actorId        String
+  action         String
+  detail         Json
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
 }
 
 model Tags {

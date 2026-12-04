@@ -1384,6 +1384,9 @@ export const Impersonate = () => {
                 <AddAnnouncement />
                 <ViewErrors />
                 <ViewStats />
+                <a className="px-[10px] rounded-[4px] bg-purple-800 text-white whitespace-nowrap" href="/admin">
+                  Workspaces
+                </a>
               </div>
             )}
           </div>

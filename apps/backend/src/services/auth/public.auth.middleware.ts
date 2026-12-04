@@ -57,6 +57,11 @@ export class PublicAuthMiddleware implements NestMiddleware {
         }
       }
 
+      if (org.suspendedAt) {
+        res.status(HttpStatus.FORBIDDEN).json({ msg: 'Workspace is suspended' });
+        return;
+      }
+
       if (!!process.env.STRIPE_SECRET_KEY && !org.subscription) {
         res
           .status(HttpStatus.UNAUTHORIZED)
@@ -88,7 +93,7 @@ export class PublicAuthMiddleware implements NestMiddleware {
             overrideOrgId
           );
 
-        if (!overrideOrg || (overrideOrg.deletedAt && !includeDeleted)) {
+        if (!overrideOrg || overrideOrg.suspendedAt || (overrideOrg.deletedAt && !includeDeleted)) {
           res
             .status(HttpStatus.NOT_FOUND)
             .json({ msg: 'Organization not found' });

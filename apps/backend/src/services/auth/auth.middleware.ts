@@ -82,7 +82,7 @@ export class AuthMiddleware implements NestMiddleware {
           impersonate
         );
 
-        if (loadImpersonate) {
+        if (loadImpersonate && !loadImpersonate.organization.suspendedAt) {
           user = loadImpersonate.user;
           user.isSuperAdmin = true;
           delete user.password;
@@ -117,7 +117,7 @@ export class AuthMiddleware implements NestMiddleware {
       delete user.password;
       const organization = (
         await this._organizationService.getOrgsByUserId(user.id)
-      ).filter((f) => !f.users[0].disabled);
+      ).filter((f) => !f.users[0].disabled && !f.suspendedAt);
       const selectedOrg = orgHeader
         ? organization.find((org) => org.id === orgHeader)
         : undefined;
