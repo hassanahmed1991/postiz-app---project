@@ -1,43 +1,72 @@
-import { getT } from '@gitroom/react/translation/get.translation.service.backend';
-
-export const dynamic = 'force-dynamic';
-import { ReactNode } from 'react';
+import i18next from '@gitroom/react/translation/i18next';
+import type { ReactNode } from 'react';
 import loadDynamic from 'next/dynamic';
-import { TestimonialComponent } from '@gitroom/frontend/components/auth/testimonial.component';
+import { cookies } from 'next/headers';
+import {
+  cookieName,
+  defaultNS,
+  fallbackLng,
+  languages,
+} from '@gitroom/react/translation/i18n.config';
 import { AttributionComponent } from '@gitroom/frontend/components/auth/attribution.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
+import { AuthTranslations } from './translations';
+
+export const dynamic = 'force-dynamic';
+
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
-export default async function AuthLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const t = await getT();
+
+export default async function AuthLayout({ children }: { children: ReactNode }) {
+  const preferredLanguage = (await cookies()).get(cookieName)?.value;
+  const language = preferredLanguage && languages.includes(preferredLanguage)
+    ? preferredLanguage
+    : fallbackLng;
+  await i18next.loadLanguages(language);
+  const t = i18next.getFixedT(language);
+  const resources = Object.fromEntries(
+    [fallbackLng, language].map((locale) => [
+      locale,
+      { [defaultNS]: i18next.getResourceBundle(locale, defaultNS) },
+    ])
+  );
 
   return (
     <MantineWrapper>
       <Toaster />
-      <div className="bg-[#0E0E0E] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white">
-        {/*<style>{`html, body {overflow-x: hidden;}`}</style>*/}
+      <div className="ocoda-auth light">
         <ReturnUrlComponent />
         <AttributionComponent />
-        <div className="flex flex-col py-[40px] px-[20px] flex-1 lg:w-[600px] lg:flex-none rounded-[12px] text-white p-[12px] bg-[#1A1919]">
-          <div className="w-full max-w-[440px] mx-auto justify-center gap-[20px] h-full flex flex-col text-white">
-            <LogoTextComponent />
-            <div className="flex">{children}</div>
+        <aside className="ocoda-auth-brand">
+          <LogoTextComponent />
+          <div className="ocoda-auth-intro">
+            <p className="ocoda-auth-headline">
+              {t('ocoda_auth_headline', 'AI social media management')}
+            </p>
+            <p className="ocoda-auth-description">
+              {t(
+                'ocoda_auth_description',
+                'Plan, schedule, and publish across your social channels.'
+              )}
+            </p>
           </div>
-        </div>
-        <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center">
-          <div className="text-center">
-            Over <span className="text-[42px] text-[#FC69FF]">20,000+</span>{' '}
-            Entrepreneurs use
-            <br />
-            Postiz To Grow Their Social Presence
+          <div className="ocoda-auth-art" aria-hidden="true">
+            <span />
+            <span />
+            <span />
           </div>
-          <TestimonialComponent />
-        </div>
+        </aside>
+        <main className="ocoda-auth-main">
+          <div className="ocoda-auth-form">
+            <div className="ocoda-auth-mobile-logo">
+              <LogoTextComponent />
+            </div>
+            <AuthTranslations language={language} resources={resources}>
+              <div className="flex">{children}</div>
+            </AuthTranslations>
+          </div>
+        </main>
       </div>
     </MantineWrapper>
   );

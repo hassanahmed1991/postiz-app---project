@@ -1,23 +1,19 @@
 'use client';
-import { FC, ReactNode, useEffect, useState } from 'react';
+import { FC, useEffect } from 'react';
 import { useTranslationSettings } from '@gitroom/react/translation/get.transation.service.client';
 
 export const HtmlComponent: FC = () => {
   const settings = useTranslationSettings();
-  const [dir, setDir] = useState(settings.dir());
-
   useEffect(() => {
-    settings.on('languageChanged', (lng) => {
-      setDir(settings.dir());
-    });
-  }, []);
-
-  useEffect(() => {
-    const htmlElement = document.querySelector('html');
-    if (htmlElement) {
-      htmlElement.setAttribute('dir', dir);
-    }
-  }, [dir]);
+    const applyLanguage = (language: string) => {
+      document.documentElement.lang = language;
+      document.documentElement.dir = settings.dir(language);
+    };
+    settings.on('languageChanged', applyLanguage);
+    return () => {
+      settings.off('languageChanged', applyLanguage);
+    };
+  }, [settings]);
 
   return null;
 };

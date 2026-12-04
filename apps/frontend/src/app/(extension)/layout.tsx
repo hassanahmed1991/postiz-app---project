@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { plexArabic } from '@gitroom/frontend/fonts/ibm-plex-sans-arabic/ibm.plex.sans.arabic.font';
 export const dynamic = 'force-dynamic';
 import '../global.scss';
 import 'react-tooltip/dist/react-tooltip.css';
@@ -9,14 +11,16 @@ import clsx from 'clsx';
 import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';
 import UtmSaver from '@gitroom/helpers/utils/utm.saver';
 
+export const metadata: Metadata = {
+  title: { default: 'Ocoda', template: '%s | Ocoda' },
+  icons: [{ url: '/ocoda-icon.png', type: 'image/png' }],
+};
+
 export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <html>
-      <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-      </head>
+    <html lang="en">
       <body
-        className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}
+        className={clsx(jakartaSans.variable, plexArabic.variable, 'ocoda-app light text-primary !bg-primary')}
       >
         <VariableContextComponent
           language="en"

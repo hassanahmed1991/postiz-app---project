@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { plexArabic } from '@gitroom/frontend/fonts/ibm-plex-sans-arabic/ibm.plex.sans.arabic.font';
 import { SentryComponent } from '@gitroom/frontend/components/layout/sentry.component';
 
 export const dynamic = 'force-dynamic';
@@ -21,21 +23,31 @@ import { automationsEnabled } from '@gitroom/helpers/utils/automations.enabled';
 import {
   cookieName,
   fallbackLng,
+  languages,
 } from '@gitroom/react/translation/i18n.config';
 import { HtmlComponent } from '@gitroom/frontend/components/layout/html.component';
 import Script from 'next/script';
 import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.dir.client';
 
+export const metadata: Metadata = {
+  title: { default: 'Ocoda', template: '%s | Ocoda' },
+  icons: [{ url: '/ocoda-icon.png', type: 'image/png' }],
+};
+
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
-  const language = cookieStore.get(cookieName)?.value || fallbackLng;
+  const preferredLanguage = cookieStore.get(cookieName)?.value;
+  const language = preferredLanguage && languages.includes(preferredLanguage)
+    ? preferredLanguage
+    : fallbackLng;
+  const direction = ['ar', 'he'].includes(language) ? 'rtl' : 'ltr';
+  const theme = cookieStore.get('mode')?.value === 'dark' ? 'dark' : 'light';
   const Plausible = !!process.env.STRIPE_PUBLISHABLE_KEY
     ? PlausibleProvider
     : Fragment;
   return (
-    <html>
+    <html lang={language} dir={direction}>
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
         {!!process.env.DATAFAST_WEBSITE_ID && (
           <Script
             data-website-id={process.env.DATAFAST_WEBSITE_ID}
@@ -47,7 +59,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </head>
       <ChangeDirClient />
       <body
-        className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}
+        className={clsx(jakartaSans.variable, plexArabic.variable, 'ocoda-app text-primary !bg-primary', theme)}
       >
         <VariableContextComponent
           storageProvider={
